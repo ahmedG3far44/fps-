@@ -16,8 +16,9 @@ out/
 build/
 dist/
 
-# env files (keep .env.example visible as a template)
+# env files
 .env
+.env.example
 .env.local
 .env.development.local
 .env.test.local
