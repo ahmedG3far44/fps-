@@ -22,6 +22,11 @@ export const metadata: Metadata = {
   title: "FPS - AI-Powered PC Gaming Performance Analyzer",
   description:
     "Automatically detect your PC hardware, predict expected FPS across thousands of games, and get AI-powered upgrade recommendations.",
+  icons: {
+    icon: [{ url: "/icon.png" }, { url: "/icon.png", sizes: "32x32", type: "image/png" }],
+    shortcut: "/icon.png",
+    apple: "/icon.png",
+  },
 }
 
 export default function RootLayout({

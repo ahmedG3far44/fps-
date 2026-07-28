@@ -38,7 +38,7 @@ export default function UpgradePlannerPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="p-4 md:p-8 space-y-8">
       <h1 className="text-3xl font-bold">Upgrade Planner</h1>
 
       <form onSubmit={handleSubmit} className="rounded-xl border border-border bg-card p-6 space-y-4 max-w-md">

@@ -308,13 +308,13 @@ export default function MyPCPage() {
   }
 
   return (
-    <div className="space-y-8 max-w-2xl">
+    <div className="p-4 md:p-8 space-y-8">
       <div>
         <h1 className="text-3xl font-bold">My PC</h1>
         <p className="text-muted-foreground mt-1">Enter your PC specifications to get personalized performance predictions.</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6 max-w-3xl">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
             <label htmlFor="cpu" className="text-sm font-medium">CPU</label>

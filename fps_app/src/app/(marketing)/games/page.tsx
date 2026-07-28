@@ -99,7 +99,7 @@ export default function GamesPage() {
   const [games, setGames] = useState<RawgGame[]>([])
   const [loading, setLoading] = useState(false)
   const [search, setSearch] = useState("")
-  const [year, setYear] = useState("")
+  const [year, setYear] = useState("2026")
   const [genre, setGenre] = useState("")
   const [publisher, setPublisher] = useState("")
   const [rating, setRating] = useState("")
@@ -176,54 +176,58 @@ export default function GamesPage() {
           Discover thousands of games and check their performance
         </p>
 
-        <div className="relative w-full max-w-md mb-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-on-surface-variant" />
-          <input
-            type="text"
-            placeholder="Search games..."
-            value={search}
-            onChange={(e) => {
-              const v = e.target.value
-              setSearch(v)
-              searchWithFilters(v, year, genre, publisher, rating)
-            }}
-            className="kinetic-input w-full pl-9 bg-white/10 border-white/20 text-white placeholder-gray-400 backdrop-blur-md"
-          />
-        </div>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-8">
+          <div className="relative w-full md:w-auto">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-on-surface-variant" />
+            <input
+              type="text"
+              placeholder="Search games..."
+              value={search}
+              onChange={(e) => {
+                const v = e.target.value
+                setSearch(v)
+                searchWithFilters(v, year, genre, publisher, rating)
+              }}
+              className="kinetic-input w-full md:w-96 pl-9 bg-white/10 border-white/20 text-white placeholder-gray-400 backdrop-blur-md"
+            />
+          </div>
 
-        <button
-          onClick={() => setShowFilters(!showFilters)}
-          className="md:hidden flex items-center gap-2 text-sm text-on-surface-variant hover:text-on-surface mb-4"
-        >
-          <Filter className="size-4" />
-          {showFilters ? "Hide Filters" : "Show Filters"}
-        </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className="md:hidden flex items-center gap-2 text-sm text-on-surface-variant hover:text-on-surface"
+            >
+              <Filter className="size-4" />
+              {showFilters ? "Hide Filters" : "Show Filters"}
+            </button>
 
-        <div className={`flex flex-wrap gap-2 mb-8 ${showFilters ? "flex" : "hidden md:flex"}`}>
-          <KineticSelect
-            value={year}
-            onChange={(v) => { setYear(v); searchWithFilters(search, v, genre, publisher, rating) }}
-            options={YEARS}
-            className="w-32"
-          />
-          <KineticSelect
-            value={genre}
-            onChange={(v) => { setGenre(v); searchWithFilters(search, year, v, publisher, rating) }}
-            options={GENRES}
-            className="w-36"
-          />
-          <KineticSelect
-            value={publisher}
-            onChange={(v) => { setPublisher(v); searchWithFilters(search, year, genre, v, rating) }}
-            options={PUBLISHERS}
-            className="w-44"
-          />
-          <KineticSelect
-            value={rating}
-            onChange={(v) => { setRating(v); searchWithFilters(search, year, genre, publisher, v) }}
-            options={RATINGS}
-            className="w-32"
-          />
+            <div className={`flex flex-wrap gap-2 ${showFilters ? "flex" : "hidden md:flex"}`}>
+              <KineticSelect
+                value={year}
+                onChange={(v) => { setYear(v); searchWithFilters(search, v, genre, publisher, rating) }}
+                options={YEARS}
+                className="w-32"
+              />
+              <KineticSelect
+                value={genre}
+                onChange={(v) => { setGenre(v); searchWithFilters(search, year, v, publisher, rating) }}
+                options={GENRES}
+                className="w-36"
+              />
+              <KineticSelect
+                value={publisher}
+                onChange={(v) => { setPublisher(v); searchWithFilters(search, year, genre, v, rating) }}
+                options={PUBLISHERS}
+                className="w-44"
+              />
+              <KineticSelect
+                value={rating}
+                onChange={(v) => { setRating(v); searchWithFilters(search, year, genre, publisher, v) }}
+                options={RATINGS}
+                className="w-32"
+              />
+            </div>
+          </div>
         </div>
 
         {games.length > 0 ? (
