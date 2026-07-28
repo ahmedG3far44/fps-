@@ -4,20 +4,7 @@ import { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { User, Monitor, MessageSquare, Globe } from "lucide-react"
-
-interface Currency {
-  id: string
-  code: string
-  name: string
-  symbol: string
-}
-
-interface Country {
-  id: string
-  code: string
-  name: string
-  currency: Currency | null
-}
+import { COUNTRIES, CURRENCY_SYMBOLS } from "@/lib/currency"
 
 interface ProfileData {
   id: string
@@ -35,8 +22,7 @@ interface ProfileData {
 export default function SettingsPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
-  const [countryId, setCountryId] = useState<string>("")
-  const [countries, setCountries] = useState<Country[]>([])
+  const [countryCode, setCountryCode] = useState<string>("")
   const [saved, setSaved] = useState(false)
   const [loading, setLoading] = useState(true)
   const [profile, setProfile] = useState<ProfileData | null>(null)
@@ -50,18 +36,15 @@ export default function SettingsPage() {
 
     async function loadData() {
       try {
-        const [settingsRes, countriesRes, profileRes] = await Promise.all([
+        const [settingsRes, profileRes] = await Promise.all([
           fetch("/api/settings"),
-          fetch("/api/countries"),
           fetch("/api/profile"),
         ])
         if (settingsRes.ok) {
           const settings = await settingsRes.json()
-          setCountryId(settings.countryId ?? "")
-        }
-        if (countriesRes.ok) {
-          const data = await countriesRes.json()
-          setCountries(data)
+          if (settings.countryCode) {
+            setCountryCode(settings.countryCode)
+          }
         }
         if (profileRes.ok) {
           const data = await profileRes.json()
@@ -77,13 +60,11 @@ export default function SettingsPage() {
   }, [status, router])
 
   async function handleSave() {
-    const selected = countries.find((c) => c.id === countryId)
     const res = await fetch("/api/settings", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        countryId: countryId || null,
-        currencyId: selected?.currency?.id || null,
+        countryCode: countryCode || null,
       }),
     })
     if (res.ok) {
@@ -92,7 +73,7 @@ export default function SettingsPage() {
     }
   }
 
-  const selectedCountry = countries.find((c) => c.id === countryId)
+  const selectedCountry = COUNTRIES.find((c) => c.code === countryCode)
 
   if (loading) {
     return (
@@ -133,21 +114,21 @@ export default function SettingsPage() {
         <div>
           <label className="text-label-caps text-on-surface-variant block mb-1.5">Region</label>
           <select
-            value={countryId}
-            onChange={(e) => setCountryId(e.target.value)}
+            value={countryCode}
+            onChange={(e) => setCountryCode(e.target.value)}
             className="kinetic-input w-full appearance-none"
           >
             <option value="" className="bg-surface">Auto-detect from IP</option>
-            {countries.map((country) => (
-              <option key={country.id} value={country.id} className="bg-surface">
+            {COUNTRIES.map((country) => (
+              <option key={country.code} value={country.code} className="bg-surface">
                 {country.name} ({country.code})
-                {country.currency ? ` ${country.currency.symbol} ${country.currency.code}` : ""}
+                {CURRENCY_SYMBOLS[country.currency] ? ` ${CURRENCY_SYMBOLS[country.currency]} ${country.currency}` : ""}
               </option>
             ))}
           </select>
-          {selectedCountry?.currency && (
+          {selectedCountry && (
             <p className="mt-1 text-xs text-on-surface-variant">
-              Currency: {selectedCountry.currency.symbol} {selectedCountry.currency.code}
+              Currency: {CURRENCY_SYMBOLS[selectedCountry.currency] ?? selectedCountry.currency} {selectedCountry.currency}
             </p>
           )}
         </div>

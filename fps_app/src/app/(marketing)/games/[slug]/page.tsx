@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/lib/auth"
+
+export const dynamic = "force-dynamic"
 import {
   getGameBySlug,
   getGameMovies,

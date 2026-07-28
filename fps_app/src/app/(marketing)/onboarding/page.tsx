@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { Cpu, Monitor, HardDrive, Globe } from "lucide-react"
+import { COUNTRIES, CURRENCY_SYMBOLS } from "@/lib/currency"
 
 const cpus = [
   "Intel Core i3-2100", "Intel Core i3-3220", "Intel Core i3-4130",
@@ -78,13 +79,6 @@ const osOptions = [
   "Ubuntu", "Fedora", "Arch Linux", "SteamOS", "Other",
 ]
 
-interface Country {
-  id: string
-  code: string
-  name: string
-  currency: { id: string; code: string; symbol: string } | null
-}
-
 export default function OnboardingPage() {
   const { data: session, status, update } = useSession()
   const router = useRouter()
@@ -102,8 +96,7 @@ export default function OnboardingPage() {
   const [customCpu, setCustomCpu] = useState("")
   const [customGpu, setCustomGpu] = useState("")
 
-  const [countries, setCountries] = useState<Country[]>([])
-  const [countryId, setCountryId] = useState("")
+  const [countryCode, setCountryCode] = useState("")
 
   const allCpus = [...cpus, "Other (custom)"]
   const allGpus = [...gpus, "Other (custom)"]
@@ -113,13 +106,6 @@ export default function OnboardingPage() {
     if (!session?.user) return
     if (session.user.onboarded) { router.push("/dashboard"); return }
   }, [status, session, router])
-
-  useEffect(() => {
-    fetch("/api/countries")
-      .then((r) => r.json())
-      .then((data: Country[]) => setCountries(data))
-      .catch(() => {})
-  }, [])
 
   function clearFieldError(field: string) {
     setFieldErrors((prev) => { const next = { ...prev }; delete next[field]; return next })
@@ -161,7 +147,7 @@ export default function OnboardingPage() {
       const res = await fetch("/api/onboarding", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cpu: resolvedCpu, gpu: resolvedGpu, ramGB, storageGB, storageType, os, countryId }),
+        body: JSON.stringify({ cpu: resolvedCpu, gpu: resolvedGpu, ramGB, storageGB, storageType, os, countryCode }),
       })
 
       if (!res.ok) {
@@ -183,7 +169,7 @@ export default function OnboardingPage() {
     }
   }
 
-  const selectedCountry = countries.find((c) => c.id === countryId)
+  const selectedCountry = COUNTRIES.find((c) => c.code === countryCode)
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
@@ -287,17 +273,17 @@ export default function OnboardingPage() {
                 <label className="text-label-caps text-on-surface-variant flex items-center gap-1.5">
                   <Globe className="size-3.5" /> Region
                 </label>
-                <select value={countryId} onChange={(e) => setCountryId(e.target.value)} className="kinetic-input w-full appearance-none">
+                <select value={countryCode} onChange={(e) => setCountryCode(e.target.value)} className="kinetic-input w-full appearance-none">
                   <option value="">Auto-detect from IP</option>
-                  {countries.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} ({c.code}){c.currency ? ` ${c.currency.symbol} ${c.currency.code}` : ""}
+                  {COUNTRIES.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name} ({c.code}){CURRENCY_SYMBOLS[c.currency] ? ` ${CURRENCY_SYMBOLS[c.currency]} ${c.currency}` : ""}
                     </option>
                   ))}
                 </select>
-                {selectedCountry?.currency && (
+                {selectedCountry && (
                   <p className="text-xs text-on-surface-variant mt-1">
-                    Currency: {selectedCountry.currency.symbol} {selectedCountry.currency.code}
+                    Currency: {CURRENCY_SYMBOLS[selectedCountry.currency] ?? selectedCountry.currency} {selectedCountry.currency}
                   </p>
                 )}
               </div>

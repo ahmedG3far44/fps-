@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   }
 
   const data = await req.json()
-  const { cpu, gpu, ramGB, storageGB, storageType, os, countryId } = data
+  const { cpu, gpu, ramGB, storageGB, storageType, os, countryCode } = data
 
   try {
     await prisma.hardware.upsert({
@@ -24,6 +24,17 @@ export async function POST(req: Request) {
       update: { cpu, gpu, ramGB: Number(ramGB) || null, storageGB: Number(storageGB) || null, storageType, os },
       create: { userId: session.user.id, cpu, gpu, ramGB: Number(ramGB) || null, storageGB: Number(storageGB) || null, storageType, os },
     })
+
+    let countryId: string | null = null
+    if (countryCode) {
+      let country = await prisma.country.findUnique({ where: { code: countryCode } })
+      if (!country) {
+        country = await prisma.country.create({
+          data: { code: countryCode, name: countryCode },
+        })
+      }
+      countryId = country.id
+    }
 
     let currencyId: string | null = null
     if (countryId) {
@@ -36,7 +47,7 @@ export async function POST(req: Request) {
 
     await prisma.user.update({
       where: { id: session.user.id },
-      data: { onboarded: true, countryId: countryId || null, currencyId },
+      data: { onboarded: true, countryId, currencyId },
     })
 
     return NextResponse.json({ ok: true })

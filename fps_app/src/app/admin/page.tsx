@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma"
 
+export const dynamic = "force-dynamic"
+
 export default async function AdminPage() {
   const [gameCount, userCount, benchmarkCount, hardwareCount] = await Promise.all([
     prisma.game.count(),
