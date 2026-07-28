@@ -1,4 +1,4 @@
-# FrameWise AI
+# FPS Wise AI
 
 **AI-powered PC Gaming Performance Analyzer**
 
